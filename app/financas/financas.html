@@ -1,0 +1,81 @@
+<h1>Finanças pessoais</h1>
+
+<section>
+  <h2>Cadastrar nova despesa</h2>
+  <form (ngSubmit)="criar()">
+    <div>
+      <label>Título</label>
+      <input [(ngModel)]="titulo" name="titulo" required />
+    </div>
+
+    <div>
+      <label>Valor</label>
+      <input type="number" [(ngModel)]="valor" name="valor" required />
+    </div>
+
+    <div>
+      <label>
+        <input type="radio" [(ngModel)]="entradaDinheiro" name="entradaDinheiro" [value]="true" required />
+        Entrada
+      </label>
+
+      <label>
+        <input type="radio" [(ngModel)]="entradaDinheiro" name="entradaDinheiro" [value]="false" required />
+        Saída
+      </label>
+    </div>
+
+    <div>
+      <label>Tipo</label>
+      <input [(ngModel)]="tipo" name="tipo" required />
+    </div>
+
+    <div>
+      <label>Data da transação</label>
+      <input type="date" [(ngModel)]="data" name="data" required />
+    </div>
+
+    <button type="submit" [disabled]="salvando() || !data()">Salvar</button>
+  </form>
+
+  @if (erro()) { <p style="color: red">{{ erro() }}</p> }
+</section>
+
+<section>
+  <h2>Minhas finanças</h2>
+
+  @if (carregando()) {
+    <p>Carregando...</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Tipo</th>
+          <th>Movimentação</th>
+          <th>Data</th>
+          <th>Valor</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (f of financas(); track f._id) {
+          <tr>
+            <td>{{ f.titulo }}</td>
+            <td>{{ f.tipo }}</td>
+            <td>{{ f.entradaDinheiro ? 'Entrada' : 'Saída' }}</td>
+            <td>{{ f.data | date: 'dd/MM/yyyy':'UTC' }}</td>
+            <td>{{ f.valor | currency: 'BRL' }}</td>
+            <td>
+              <button type="button" (click)="excluir(f._id!)">Excluir</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">Nenhuma finança cadastrada.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
